@@ -1,0 +1,12 @@
+{% macro bars(items, colors=none) %}
+{% set mx = (items | map(attribute=2) | max) if items else 0 %}
+{% for key, label, n in items %}
+<div style="display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:14px">
+  <span title="{{ label }}">{{ label }}</span>
+  <span style="background:var(--line);border-radius:6px;height:16px;display:block">
+    <span style="display:block;height:16px;border-radius:6px;background:{{ (colors or {}).get(key, 'var(--brand)') }};width:{{ (100 * n / mx) if mx else 0 }}%;min-width:{{ 3 if n else 0 }}px"></span>
+  </span>
+  <b style="text-align:right">{{ n }}</b>
+</div>
+{% else %}<p class="mute small">Belum ada data.</p>{% endfor %}
+{% endmacro %}

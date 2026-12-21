@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Laporan {{ r.ticket }}{% endblock %}
+{% block body %}
+<h1>Laporan diterima</h1>
+<p>Kode laporan: <b style="font-size:22px;letter-spacing:1px">{{ r.ticket }}</b> <span class="mute small">(simpan untuk memantau status)</span></p>
+
+<div class="card">
+  <h2>Status perbaikan</h2>
+  <div class="steps">
+  {% set idx = statuses.index(issue.status) %}
+  {% for s in statuses %}<span class="step {{ 'on' if loop.index0 == idx else ('done' if loop.index0 < idx else '') }}">{{ s }}</span>{% endfor %}
+  </div>
+  {% if issue.n_reports > 1 %}<p class="small mute">Lokasi ini sudah dilaporkan {{ issue.n_reports }} kali (dalam radius {{ radius }} m), sehingga digabung menjadi satu penanganan.</p>{% endif %}
+</div>
+
+<div class="grid g2 stack">
+  <div class="card"><h2>Hasil deteksi</h2><img class="photo" src="{{ url_for('static', filename=r.annotated) }}" alt="Foto dengan kotak deteksi"></div>
+  <div class="card">
+    <h2>Penilaian</h2>
+    <p>Tingkat kerusakan: <span class="pill {{ r.level.split()[0] if r.level != 'Tidak terdeteksi' else 'Tidak' }}">{{ r.level }}</span></p>
+    {% if counts %}
+    <table><tr><th>Jenis</th><th>Jumlah</th></tr>
+    {% for c, n in counts.items() %}<tr><td>{{ c }} · {{ c|classname }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+    {% else %}
+    <p class="mute">Tidak ada kerusakan yang terdeteksi otomatis. Laporan tetap tercatat untuk diperiksa petugas.</p>
+    {% endif %}
+    <p class="small mute">Lokasi: {{ '%.6f'|format(r.lat) }}, {{ '%.6f'|format(r.lon) }} ({{ 'dari foto' if r.gps_source == 'exif' else 'dari peta' }})</p>
+    <p class="small mute">Penilaian otomatis bersifat awal dan akan diverifikasi petugas.</p>
+  </div>
+</div>
+<p><a class="btn" href="{{ url_for('index') }}">Buat laporan lain</a></p>
+{% endblock %}

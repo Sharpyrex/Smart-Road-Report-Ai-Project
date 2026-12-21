@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Detail titik #{{ issue.id }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('dashboard') }}">&larr; Kembali ke daftar</a></p>
+<h1>Titik kerusakan #{{ issue.id }}</h1>
+<div class="card">
+  <p><span class="pill {{ issue.level.split()[0] if issue.level != 'Tidak terdeteksi' else 'Tidak' }}">{{ issue.level }}</span>
+     &nbsp; Prioritas <b>{{ issue.priority }}</b> &nbsp;·&nbsp; {{ issue.n_reports }} laporan &nbsp;·&nbsp; {{ '%.6f'|format(issue.lat) }}, {{ '%.6f'|format(issue.lon) }}
+     &nbsp;·&nbsp; <a target="_blank" rel="noopener" href="https://www.google.com/maps?q={{ issue.lat }},{{ issue.lon }}">Buka di peta</a></p>
+  <form action="{{ url_for('set_status', issue_id=issue.id) }}" method="post" style="display:flex;gap:8px;max-width:360px">
+    <input type="hidden" name="next" value="{{ url_for('issue_view', issue_id=issue.id) }}">
+    <select name="status">{% for s in statuses %}<option {{ 'selected' if s == issue.status }}>{{ s }}</option>{% endfor %}</select>
+    <button type="submit">Simpan</button>
+  </form>
+</div>
+<div class="grid g2 stack">
+{% for r in reports %}
+  <div class="card">
+    <img class="photo" src="{{ url_for('static', filename=r.annotated) }}" alt="">
+    <p style="margin:10px 0 0"><b>{{ r.ticket }}</b> · skor {{ r.score }} · {{ r.created }}</p>
+    <p class="small mute" style="margin:0">Lokasi {{ 'dari foto' if r.gps_source == 'exif' else 'dari peta' }}{% if r.note %} · “{{ r.note }}”{% endif %}</p>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

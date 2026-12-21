@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Lacak laporan</h1>
+<form class="card" action="{{ url_for('track') }}" method="get">
+  <label for="ticket">Kode laporan</label>
+  <input id="ticket" type="text" name="ticket" placeholder="JL-XXXXXX" required>
+  <p><button type="submit">Cari</button></p>
+</form>
+{% endblock %}

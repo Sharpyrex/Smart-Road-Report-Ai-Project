@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Smart Road Report{% endblock %}</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1d2320;--mute:#66706b;--line:#dfe3dd;--brand:#1f6f54;--brand-ink:#fff;
+--ringan:#2e9d5b;--sedang:#e0a100;--berat:#d23b2e;--none:#8a928d}
+@media (prefers-color-scheme:dark){:root{--bg:#121513;--card:#1b1f1d;--ink:#e8ece9;--mute:#98a39d;--line:#2d3430;--brand:#3fae88;--brand-ink:#08140f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar b{font-size:18px}.bar a{color:var(--ink);text-decoration:none;color:var(--mute)}.bar a:hover{color:var(--ink)}
+.bar .sp{flex:1}
+main a:not(.btn){color:var(--brand)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 10px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.g2,.g4{grid-template-columns:1fr 1fr}.g2.stack{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=file],textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button,.btn{display:inline-block;background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.flash{background:#fff3cd;color:#5c4400;border:1px solid #ecd48a;border-radius:8px;padding:10px 14px;margin:12px 0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff}
+.Ringan{background:var(--ringan)}.Sedang{background:var(--sedang)}.Berat{background:var(--berat)}.Tidak{background:var(--none)}
+.stat{font-size:28px;font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+img.photo{width:100%;border-radius:10px;display:block}
+#map,#dmap{height:320px;border-radius:10px;border:1px solid var(--line)}
+#dmap{height:380px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.step{padding:4px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.step.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:700}
+.step.done{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <b>Smart Road Report</b>
+  <a href="{{ url_for('index') }}">Lapor</a>
+  <a href="{{ url_for('track') }}">Lacak laporan</a>
+  <span class="sp"></span>
+  <a href="{{ url_for('dashboard') }}">Petugas PU</a>
+</div></header>
+<main>
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body></html>

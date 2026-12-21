@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Petugas{% endblock %}
+{% from "_charts.html" import bars %}
+{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px">
+  <h1>Prioritas perbaikan</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn sec" style="border:1px solid var(--line);background:transparent;color:var(--ink)" href="{{ url_for('all_reports') }}">Semua laporan</a>
+    <a class="btn sec" style="border:1px solid var(--line);background:transparent;color:var(--ink)" href="{{ url_for('print_report') }}" target="_blank">Laporan cetak</a>
+    <a class="btn sec" style="border:1px solid var(--line);background:transparent;color:var(--ink)" href="{{ url_for('export_csv') }}">Unduh CSV titik</a>
+  </div>
+</div>
+<div class="grid g4">
+  <div class="card"><div class="mute small">Titik kerusakan</div><div class="stat">{{ stats.total }}</div></div>
+  <div class="card"><div class="mute small">Belum selesai</div><div class="stat">{{ stats.open }}</div></div>
+  <div class="card"><div class="mute small">Berat &amp; belum selesai</div><div class="stat">{{ stats.berat }}</div></div>
+  <div class="card"><div class="mute small">Total laporan warga</div><div class="stat">{{ stats.reports }}</div></div>
+</div>
+<div class="card"><div id="dmap"></div></div>
+<div class="grid g2 stack">
+  <div class="card"><h2>Titik per tingkat</h2>{{ bars(sm.by_level, {'Ringan':'var(--ringan)','Sedang':'var(--sedang)','Berat':'var(--berat)','Tidak terdeteksi':'var(--none)'}) }}</div>
+  <div class="card"><h2>Kotak deteksi per jenis kerusakan</h2>{{ bars(sm.by_class) }}</div>
+  <div class="card"><h2>Titik per status</h2>{{ bars(sm.by_status) }}</div>
+  <div class="card"><h2>Laporan per hari (14 hari terakhir)</h2>{{ bars(sm.by_day) }}
+    <p class="small mute">Sumber lokasi: {{ sm.src.exif }} dari GPS foto, {{ sm.src.manual }} manual.</p></div>
+</div>
+<div class="card" style="overflow-x:auto">
+  <table>
+    <tr><th>#</th><th>Tingkat</th><th>Prioritas</th><th>Laporan</th><th>Lokasi</th><th>Status</th><th></th></tr>
+    {% for i in issues %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><span class="pill {{ i.level.split()[0] if i.level != 'Tidak terdeteksi' else 'Tidak' }}">{{ i.level }}</span></td>
+      <td><b>{{ i.priority }}</b></td>
+      <td>{{ i.n_reports }}</td>
+      <td class="small">{{ '%.5f'|format(i.lat) }}, {{ '%.5f'|format(i.lon) }}</td>
+      <td>
+        <form action="{{ url_for('set_status', issue_id=i.id) }}" method="post" style="display:flex;gap:6px">
+          <select name="status" onchange="this.form.submit()">{% for s in statuses %}<option {{ 'selected' if s == i.status }}>{{ s }}</option>{% endfor %}</select>
+        </form>
+      </td>
+      <td><a href="{{ url_for('issue_view', issue_id=i.id) }}">Detail</a></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="mute">Belum ada laporan.</td></tr>{% endfor %}
+  </table>
+  <p class="small mute">Prioritas = skor keparahan tertinggi × (1 + 0,25 per laporan tambahan, maks. 8). Bobot jenis kerusakan dan ambang tingkat perlu dikalibrasi dengan standar Dinas PU.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const issues = {{ issues|tojson }};
+const color = {Ringan:'#2e9d5b', Sedang:'#e0a100', Berat:'#d23b2e'};
+const map = L.map('dmap').setView([-7.98,112.63],12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+const pts=[];
+issues.forEach((i,n)=>{
+  const c = color[i.level] || '#8a928d';
+  L.circleMarker([i.lat,i.lon],{radius:8+Math.min(i.n_reports,6),color:c,fillColor:c,fillOpacity:i.status==='Selesai'?0.25:0.8,weight:2})
+   .addTo(map).bindPopup('<b>#'+(n+1)+' '+i.level+'</b><br>Prioritas '+i.priority+'<br>'+i.n_reports+' laporan · '+i.status+'<br><a href="/admin/issue/'+i.id+'">Detail</a>');
+  pts.push([i.lat,i.lon]);
+});
+if(pts.length) map.fitBounds(pts,{padding:[30,30],maxZoom:16});
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Laporan Prioritas Perbaikan Jalan</title>
+{% from "_charts.html" import bars %}
+<style>
+body{font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:#111;max-width:900px;margin:24px auto;padding:0 16px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:22px 0 8px;border-bottom:1px solid #999;padding-bottom:3px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:5px 7px;text-align:left;font-size:13px}th{background:#eee}
+.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.k div{border:1px solid #bbb;padding:8px;border-radius:6px}.k b{font-size:22px;display:block}
+.noprint{margin-bottom:14px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+:root{--line:#ddd;--brand:#1f6f54}
+@media print{.noprint{display:none}body{margin:0}}
+</style></head><body>
+<div class="noprint"><button onclick="window.print()">Cetak / Simpan PDF</button> <a href="{{ url_for('dashboard') }}">&larr; Dashboard</a></div>
+<h1>Laporan Prioritas Perbaikan Jalan</h1>
+<div>Smart Road Report &middot; dibuat {{ now }}</div>
+<h2>Ringkasan</h2>
+<div class="k">
+  <div>Titik kerusakan<b>{{ sm.issues|length }}</b></div>
+  <div>Belum selesai<b>{{ sm.issues|selectattr('status','ne','Selesai')|list|length }}</b></div>
+  <div>Berat &amp; belum selesai<b>{{ sm.issues|selectattr('status','ne','Selesai')|selectattr('level','eq','Berat')|list|length }}</b></div>
+  <div>Laporan warga<b>{{ sm.n_reports }}</b></div>
+</div>
+<p>Lokasi laporan: {{ sm.src.exif }} dari GPS foto (EXIF), {{ sm.src.manual }} dipilih manual di peta. Laporan dalam radius {{ radius }} m digabung menjadi satu titik.</p>
+<div class="cols">
+  <div><h2>Titik per tingkat</h2>{{ bars(sm.by_level) }}</div>
+  <div><h2>Titik per status</h2>{{ bars(sm.by_status) }}</div>
+</div>
+<h2>Kotak deteksi per jenis kerusakan</h2>{{ bars(sm.by_class) }}
+<h2>Daftar prioritas (maks. 20 teratas, belum selesai)</h2>
+<table>
+<tr><th>#</th><th>Tingkat</th><th>Prioritas</th><th>Laporan</th><th>Koordinat</th><th>Status</th><th>Diperbarui</th></tr>
+{% for i in top %}<tr><td>{{ loop.index }}</td><td>{{ i.level }}</td><td>{{ i.priority }}</td><td>{{ i.n_reports }}</td><td>{{ '%.5f'|format(i.lat) }}, {{ '%.5f'|format(i.lon) }}</td><td>{{ i.status }}</td><td>{{ i.updated }}</td></tr>
+{% else %}<tr><td colspan="7">Belum ada data.</td></tr>{% endfor %}
+</table>
+<p style="font-size:12px;color:#555">Prioritas = skor keparahan tertinggi &times; (1 + 0,25 per laporan tambahan, maks. 8). Skor dihitung otomatis dari deteksi model dan perlu diverifikasi petugas.</p>
+</body></html>

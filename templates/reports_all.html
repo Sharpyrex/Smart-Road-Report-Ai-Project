@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Semua laporan{% endblock %}
+{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px">
+  <h1>Semua laporan warga <span class="mute small">({{ rows|length }})</span></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" style="background:transparent;color:var(--ink);border:1px solid var(--line)" href="{{ url_for('dashboard') }}">&larr; Dashboard</a>
+    <a class="btn" href="{{ url_for('export_reports_csv') }}?{{ query }}">Unduh CSV (sesuai filter)</a>
+  </div>
+</div>
+<form class="card" method="get" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+  <div><label>Tiket</label><input type="text" name="q" value="{{ f.get('q','') }}" placeholder="JL-..."></div>
+  <div><label>Tingkat</label><select name="level"><option value="">Semua</option>{% for l in levels %}<option {{ 'selected' if f.get('level')==l }}>{{ l }}</option>{% endfor %}</select></div>
+  <div><label>Jenis</label><select name="kelas"><option value="">Semua</option>{% for k,v in classes.items() %}<option value="{{ k }}" {{ 'selected' if f.get('kelas')==k }}>{{ k }} - {{ v.name }}</option>{% endfor %}</select></div>
+  <div><label>Status titik</label><select name="status"><option value="">Semua</option>{% for s in statuses %}<option {{ 'selected' if f.get('status')==s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Sumber GPS</label><select name="source"><option value="">Semua</option>{% for s in ['exif','manual'] %}<option {{ 'selected' if f.get('source')==s }}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label>Dari</label><input type="date" name="dari" value="{{ f.get('dari','') }}" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></div>
+  <div><label>Sampai</label><input type="date" name="sampai" value="{{ f.get('sampai','') }}" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></div>
+  <div style="display:flex;gap:6px"><button type="submit">Terapkan</button><a class="btn" style="background:transparent;color:var(--ink);border:1px solid var(--line)" href="{{ url_for('all_reports') }}">Reset</a></div>
+</form>
+<div class="card" style="overflow-x:auto">
+  <table>
+    <tr><th>Tiket</th><th>Waktu</th><th>Lokasi</th><th>Sumber GPS</th><th>Jenis kerusakan</th><th>Tingkat</th><th>Skor</th><th>Status titik</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td><a href="{{ url_for('report_view', ticket=r.ticket) }}">{{ r.ticket }}</a></td>
+      <td class="small">{{ r.created }}</td>
+      <td class="small">{{ '%.5f'|format(r.lat) }}, {{ '%.5f'|format(r.lon) }}</td>
+      <td class="small">{{ r.gps_source }}</td>
+      <td class="small">{{ r.kelas_txt }}</td>
+      <td><span class="pill {{ r.level.split()[0] if r.level != 'Tidak terdeteksi' else 'Tidak' }}">{{ r.level }}</span></td>
+      <td>{{ r.score }}</td>
+      <td class="small">{{ r.issue_status }}</td>
+      <td><a href="{{ url_for('issue_view', issue_id=r.issue_id) }}">Titik #{{ r.issue_id }}</a></td>
+    </tr>
+    {% else %}<tr><td colspan="9" class="mute">Tidak ada laporan yang cocok.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
