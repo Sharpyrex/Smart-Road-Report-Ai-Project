@@ -28,7 +28,7 @@ Peta memakai Leaflet + OpenStreetMap, jadi butuh internet saat membuka halaman.
 ## Pengaturan (environment variable)
 | Nama | Default | Fungsi |
 |---|---|---|
-| `MODEL_PATH` | `models/best.pt` | lokasi model |
+| `MODEL_PATH` | `models/best_indonesia.pt` | lokasi model |
 | `CONF` | `0.25` | ambang confidence deteksi |
 | `MERGE_RADIUS_M` | `30` | radius penggabungan laporan (meter) |
 | `ADMIN_PASSWORD` | `admin` | password dashboard petugas (WAJIB diganti) |
