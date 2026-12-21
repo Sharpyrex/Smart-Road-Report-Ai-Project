@@ -10,12 +10,16 @@ python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\a
 pip install -r requirements.txt
 # pastikan models/best.pt ada (hasil training)
 export ADMIN_PASSWORD=ganti-ini                        # Windows: set ADMIN_PASSWORD=ganti-ini
+.\.venv\Scripts\Activate.ps1
+$env:MODEL_PATH="models\best_indonesia.pt"
 python app.py
 ```
 - Warga: http://localhost:5000
 - Petugas: http://localhost:5000/admin (username bebas, password = `ADMIN_PASSWORD`, default `admin`)
 
 Peta memakai Leaflet + OpenStreetMap, jadi butuh internet saat membuka halaman.
+Model Pertama - best.pt
+Model Kedua - best_indonesia.pt
 
 ## Alur
 1. Foto diunggah -> lokasi dibaca dari EXIF GPS foto; jika tidak ada, dari titik yang diklik di peta.
